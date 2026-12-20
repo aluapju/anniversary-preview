@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>USER_INIT_PROCESS_FAILED - AluaPJUnder</title>
+
+    <link rel="stylesheet" href="/anniversary-preview/style.css">
+
+  <link rel="stylesheet" href="/anniversary-preview/assets/anniversary.css">
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a class="brand" href="/anniversary-preview/">
+        AluaPJUnder
+    </a>
+
+    <nav class="nav-links">
+
+        <a href="/anniversary-preview/error_code/">
+            Error Code
+        </a>
+
+    </nav>
+
+</header>
+
+<main class="restore-page">
+
+    <h1 class="title">
+        USER_INIT_PROCESS_FAILED
+    </h1>
+
+    <p class="summary">
+        使用者初始化程序啟動失敗。
+    </p>
+
+    <section class="restore-section">
+
+        <h2>
+            這代表什麼？
+        </h2>
+
+        <p>
+            系統無法成功啟動使用者初始化程序（init）。
+        </p>
+
+        <p>
+            init 是系統啟動後的重要初始化程序。
+            如果 init 無法正常啟動，
+            系統可能無法完成正常的啟動流程。
+        </p>
+
+    </section>
+
+    <section class="restore-section">
+
+        <h2>
+            為什麼需要注意？
+        </h2>
+
+        <p>
+            目前的 init 程式使用 XNC 格式。
+            XNC 是系統所使用的程式格式，
+            而 init.xnc 需要透過 XNC Loader 載入與執行。
+        </p>
+
+        <p>
+            因此，init 啟動失敗不一定代表 init 程式本身發生錯誤。
+        </p>
+
+        <p>
+            問題也可能來自 XNC Loader、
+            XNKernel 所提供的執行環境，
+            或其他與程式載入及執行相關的系統元件。
+        </p>
+
+    </section>
+
+    <section class="restore-section">
+
+        <h2>
+            我需要做什麼？
+        </h2>
+
+        <p>
+            此錯誤需要回報給 AluaProjects 開發團隊。
+        </p>
+
+        <p>
+            由於 init 的載入與執行涉及 XNC Loader
+            以及 XNKernel，因此需要進一步確認
+            實際發生問題的位置。
+        </p>
+
+        <p>
+            如果系統有提供相關錯誤訊息，
+            請記錄畫面上的資訊。
+        </p>
+
+        <p>
+            如果可以取得 Serial Log，
+            也請一併提供相關紀錄，
+            以協助確認問題究竟發生在 init、
+            XNC Loader 或 XNKernel。
+        </p>
+
+    </section>
+
+    <section class="restore-section">
+
+        <h2>
+            錯誤代碼
+        </h2>
+
+        <p>
+            <strong>USER_INIT_PROCESS_FAILED</strong>
+        </p>
+
+        <p>
+            USER_INIT_PROCESS_FAILED 表示使用者初始化程序啟動失敗。
+        </p>
+
+    </section>
+
+    <footer class="restore-footer">
+
+        <p>
+            Error Code: USER_INIT_PROCESS_FAILED
+        </p>
+
+        <p>
+            AluaProjects / AluaPJUnder
+        </p>
+
+    </footer>
+
+</main>
+
+
+<script src="/anniversary-preview/assets/anniversary.js" defer></script>
+</body>
+
+</html>
