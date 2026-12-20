@@ -20,7 +20,6 @@
     title.innerHTML = '新篇章，正式開始<span class="title-period">。</span>';
     description.textContent = '歡迎來到全新的 AluaPJUnder™。';
     countdown.hidden = true;
-    if (moonBackground) moonBackground.style.opacity = '0';
     reveal.classList.add('is-active');
     reveal.setAttribute('aria-hidden','false');
     window.setTimeout(() => reveal.classList.remove('is-active'), 2200);
@@ -70,10 +69,10 @@
     if (ticking) return;
     ticking = true;
     window.requestAnimationFrame(() => {
-      const progress = Math.min(window.scrollY/900,1);
-      if (moon && localDate < 20270210) {
-        const scale = 1 + progress * 0.82;
-        const rotation = progress * 42;
+      const progress = Math.min(window.scrollY/1600,1);
+      if (moon) {
+        const scale = 1 + progress * 0.38;
+        const rotation = progress * 32;
         moon.style.transform = `scale(${scale}) rotate(${rotation}deg)`;
       }
       ticking = false;
