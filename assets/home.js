@@ -15,6 +15,9 @@
   const moon = moonBackground?.querySelector('.moon');
   const reveal = $('anniversary-reveal');
 
+  if (localDate < 20261231) document.body.classList.add('is-prelaunch');
+  if (localDate < 20270101) document.body.classList.add('moon-not-yet');
+
   if (localDate >= 20270210) {
     kicker.textContent = 'THE NEXT CHAPTER';
     title.innerHTML = '新篇章，正式開始<span class="title-period">。</span>';
