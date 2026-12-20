@@ -12,6 +12,7 @@
   const description = $('stage-description');
   const countdown = $('countdown-wrap');
   const moonBackground = $('moon-background');
+  const moon = moonBackground?.querySelector('.moon');
   const reveal = $('anniversary-reveal');
 
   if (localDate >= 20270210) {
@@ -70,10 +71,10 @@
     ticking = true;
     window.requestAnimationFrame(() => {
       const progress = Math.min(window.scrollY/900,1);
-      if (moonBackground && localDate < 20270210) {
+      if (moon && localDate < 20270210) {
         const scale = 1 + progress * 0.82;
         const rotation = progress * 42;
-        moonBackground.style.transform = `scale(\${scale}) rotate(\${rotation}deg)`;
+        moon.style.transform = `scale(${scale}) rotate(${rotation}deg)`;
       }
       ticking = false;
     });
