@@ -36,3 +36,15 @@ body{background:#090a10;color:#f4f0e8}.ambient{display:none}
 .site-footer{position:relative;z-index:1;background:#090a10;border-top-color:rgba(231,224,211,.12);color:#aaa295}.footer-brand{color:#e3dccf}
 .anniversary-reveal{background:#090a10}.reveal-glow{background:#8c806d;opacity:.18}.anniversary-reveal>p,.anniversary-reveal>span{color:#d8c7a8}
 @media(max-width:640px){.launch-stage{min-height:820px;background:linear-gradient(180deg,rgba(9,10,16,.76),rgba(9,10,16,.48) 55%,rgba(9,10,16,.8))}.moon-background .moon{width:118vw}.stage-copy{width:100%}.primary-nav{background:rgba(9,10,16,.96)}}
+
+
+/* Minimal composition; the lunar scene belongs only to the opening section. */
+.moon-background{position:absolute;inset:0;z-index:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:.55;will-change:transform}
+.launch-stage{overflow:hidden;isolation:isolate;background:linear-gradient(90deg,rgba(9,10,16,.82),rgba(9,10,16,.36) 70%,rgba(9,10,16,.18))}
+.stage-copy{z-index:2}
+.intro-section,.about-strip,.site-footer{background:#090a10}
+.project-card{background:rgba(255,255,255,.025);border:1px solid rgba(231,224,211,.12);backdrop-filter:none;box-shadow:none}
+.project-card:hover{background:rgba(255,255,255,.055);border-color:rgba(231,224,211,.28);transform:translateY(-2px)}
+.outline-link{border-color:rgba(231,224,211,.25)}
+.site-header{position:absolute}
+@media(max-width:640px){.moon-background .moon{width:105vw}.launch-stage{background:linear-gradient(180deg,rgba(9,10,16,.58),rgba(9,10,16,.36) 58%,rgba(9,10,16,.78))}}
