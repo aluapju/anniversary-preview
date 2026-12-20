@@ -48,3 +48,43 @@ body{background:#090a10;color:#f4f0e8}.ambient{display:none}
 .outline-link{border-color:rgba(231,224,211,.25)}
 .site-header{position:absolute}
 @media(max-width:640px){.moon-background .moon{width:105vw}.launch-stage{background:linear-gradient(180deg,rgba(9,10,16,.58),rgba(9,10,16,.36) 58%,rgba(9,10,16,.78))}}
+
+
+/* Photographic Moon — persistent site-wide background */
+.moon-background{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  pointer-events:none;
+  opacity:.58;
+}
+.moon-background .moon{
+  width:min(76vw,980px);
+  height:auto;
+  aspect-ratio:1;
+  border-radius:0;
+  overflow:visible;
+  background-color:transparent;
+  background-image:url("https://svs.gsfc.nasa.gov/vis/a000000/a005000/a005048/phase_full.1571_print.jpg");
+  background-size:contain;
+  background-position:center;
+  background-repeat:no-repeat;
+  box-shadow:none;
+  filter:grayscale(.16) brightness(.78) contrast(1.08);
+  mix-blend-mode:screen;
+  animation:none;
+  will-change:transform;
+}
+.moon-background .moon:after,
+.moon-background .moon-crater{display:none}
+.launch-stage{background:linear-gradient(90deg,rgba(9,10,16,.82),rgba(9,10,16,.48) 70%,rgba(9,10,16,.28))}
+.intro-section{background:rgba(9,10,16,.68)}
+.about-strip{background:rgba(9,10,16,.78)}
+.site-footer{background:rgba(9,10,16,.84)}
+.anniversary-reveal{background:rgba(9,10,16,.58);backdrop-filter:blur(2px)}
+@media(max-width:640px){
+  .moon-background .moon{width:112vw}
+}
