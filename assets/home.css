@@ -88,3 +88,42 @@ body{background:#090a10;color:#f4f0e8}.ambient{display:none}
 @media(max-width:640px){
   .moon-background .moon{width:112vw}
 }
+
+
+/* Pre-anniversary holding screen: title and countdown only. */
+body.is-prelaunch .site-header,
+body.is-prelaunch .eyebrow,
+body.is-prelaunch .stage-kicker,
+body.is-prelaunch .stage-description,
+body.is-prelaunch .countdown-label,
+body.is-prelaunch .timezone-note,
+body.is-prelaunch .text-link,
+body.is-prelaunch .scroll-cue,
+body.is-prelaunch .intro-section,
+body.is-prelaunch .about-strip,
+body.is-prelaunch .site-footer{display:none!important}
+body.is-prelaunch .launch-stage{
+  min-height:100svh;
+  height:100svh;
+  padding:24px;
+  display:grid;
+  place-items:center;
+  background:#090a10;
+}
+body.is-prelaunch .stage-copy{
+  width:auto;
+  max-width:100%;
+  padding:0;
+  text-align:center;
+  text-shadow:none;
+}
+body.is-prelaunch .stage-copy h1{
+  font-size:clamp(30px,5vw,54px);
+  font-weight:500;
+  letter-spacing:-.04em;
+  white-space:nowrap;
+}
+body.is-prelaunch .countdown-wrap{margin-top:30px}
+body.is-prelaunch .countdown{justify-content:center;gap:clamp(8px,2vw,18px)}
+body.is-prelaunch .countdown strong{font-size:clamp(24px,4vw,36px)}
+body.moon-not-yet .moon-background{display:none!important}
