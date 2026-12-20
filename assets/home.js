@@ -11,7 +11,7 @@
   const kicker = $('stage-kicker');
   const description = $('stage-description');
   const countdown = $('countdown-wrap');
-  const orbital = $('orbital-scene');
+  const moonBackground = $('moon-background');
   const reveal = $('anniversary-reveal');
 
   if (localDate >= 20270210) {
@@ -19,7 +19,7 @@
     title.innerHTML = '新篇章，正式開始<span class="title-period">。</span>';
     description.textContent = '歡迎來到全新的 AluaPJUnder™。';
     countdown.hidden = true;
-    orbital.style.opacity = '0';
+    if (moonBackground) moonBackground.style.opacity = '0';
     reveal.classList.add('is-active');
     reveal.setAttribute('aria-hidden','false');
     window.setTimeout(() => reveal.classList.remove('is-active'), 2200);
@@ -70,8 +70,10 @@
     ticking = true;
     window.requestAnimationFrame(() => {
       const progress = Math.min(window.scrollY/900,1);
-      if (orbital && localDate >= 20270101 && localDate < 20270210) {
-        orbital.style.transform = `translateY(${-48 + progress*8}%) rotate(${progress*22}deg) scale(${1+progress*.28})`;
+      if (moonBackground && localDate < 20270210) {
+        const scale = 1 + progress * 0.82;
+        const rotation = progress * 42;
+        moonBackground.style.transform = `scale(\${scale}) rotate(\${rotation}deg)`;
       }
       ticking = false;
     });
