@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Download — XNCOS</title>
+
+    <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="/anniversary-preview/assets/anniversary.css">
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <a
+            href="../"
+            class="brand"
+        >
+            AluaPJUnder™
+        </a>
+
+        <a
+            href="/anniversary-preview/"
+            class="home"
+        >
+            Home
+        </a>
+
+    </nav>
+
+
+    <!-- Download -->
+
+    <main class="download-page">
+
+        <h1 class="download-title">
+            XNCOS Download
+        </h1>
+
+
+        <p class="download-summary">
+            下載 AluaProjects 旗下的 XNCOS。
+        </p>
+
+
+        <section class="download-warning">
+
+            <h2>
+                開發階段版本
+            </h2>
+
+            <p>
+                發布版本目前仍處於開發階段，
+                <strong>很可能無法正常運作。</strong>
+            </p>
+
+            <p>
+                系統很可能在啟動或執行期間直接進入
+                Restore Status、觸發 CPU_EXCEPTION_*、
+                發生 RAM 越界、無效記憶體存取、
+                記憶體損毀或其他不可預期的錯誤。
+            </p>
+
+            <p>
+                亦可能發生 Kernel Panic、系統停止回應、
+                無法啟動、無預警重新啟動或其他目前尚未發現的問題。
+            </p>
+
+            <p>
+                <strong>
+                    以上並非完整列表（針對於 9 月份 Build ID）。
+                </strong>
+            </p>
+
+        </section>
+
+
+        <section class="download-section">
+
+            <h2>
+                Build Index
+            </h2>
+
+            <div id="build-status">
+                正在載入 Build 索引……
+            </div>
+
+            <div id="build-list"></div>
+
+        </section>
+
+
+        <section class="download-section">
+
+            <h2>
+                使用前
+            </h2>
+
+            <p>
+                開發階段版本僅建議用於 XNCOS 開發、測試、
+                除錯與實驗環境。
+            </p>
+
+            <p>
+                不建議將開發階段版本安裝於主要使用中的電腦，
+                亦不建議使用於包含重要資料的系統。
+            </p>
+
+            <p>
+                使用開發階段版本前，請確認重要資料已完成備份。
+            </p>
+
+        </section>
+
+
+        <section class="download-section">
+
+            <h2>
+                免責聲明
+            </h2>
+
+            <p>
+                XNKernel 目前仍處於持續開發階段。
+                軟體可能包含錯誤、缺陷、限制或安全漏洞。
+            </p>
+
+            <p>
+                AluaProjects 不保證 XNKernel 不存在錯誤、
+                缺陷或安全漏洞。使用者應依自身環境與需求，
+                自行評估使用開發中軟體及系統所可能產生的風險。
+            </p>
+
+        </section>
+
+
+        <p class="download-footer">
+            © 2026 AluaProjects。AluaPJUnder™ 為 AluaProjects
+            旗下商標。
+        </p>
+
+    </main>
+
+
+    <script>
+
+        /*
+         * AluaPJUnder / XNKernel Download Index
+         *
+         * 本頁直接讀取 GitHub repository 的
+         * download/ 目錄，並依實際存在的 Build
+         * 檔案建立索引。
+         *
+         *
+         * 開發階段 Build ID：
+         *
+         *     YYMDDHHMM
+         *
+         * YY：西元年份的後兩位
+         *
+         * M：
+         *     1～9 = 1～9 月
+         *     X    = 10 月
+         *     Y    = 11 月
+         *     Z    = 12 月
+         *
+         * DD：日期
+         * HH：24 小時制小時
+         * MM：分鐘
+         *
+         * 範例：
+         *
+         *     2026/10/17 15:50
+         *
+         *     Build-26X171550
+         *
+         *
+         * 正式 AluaOS 大版本階段：
+         *
+         *     YYMMDDHH
+         *
+         * 例如：
+         *
+         *     26122119
+         *
+         * 正式階段 Build ID 不包含分鐘。
+         *
+         *
+         * 時間規則：
+         *
+         *     Build ID 一律代表台灣時間。
+         *
+         *     時間排序使用實際時間戳記，
+         *     不受訪客所在時區影響。
+         *
+         *     台灣訪客只顯示台灣時間。
+         *
+         *     其他時區的訪客會看到：
+         *
+         *     台灣時間 (UTC +8)
+         *     訪客當地時間 (UTC +/-X)
+         */
+
+
+        const GITHUB_API =
+            "https://api.github.com/repos/" +
+            "aluapju/aluapju.github.io/contents/download?ref=anniversary-2027-preview";
+
+
+        const TAIWAN_TIME_ZONE =
+            "Asia/Taipei";
+
+
+        const TAIWAN_UTC_OFFSET_MINUTES =
+            8 * 60;
+
+
+        const buildStatus =
+            document.getElementById("build-status");
+
+
+        const buildList =
+            document.getElementById("build-list");
+
+
+        let builds = [];
+
+
+        /*
+         * 判斷訪客瀏覽器的時區。
+         *
+         * 例如：
+         *
+         *     Asia/Taipei
+         *     America/New_York
+         *     Europe/London
+         *     Asia/Tokyo
+         *
+         * 如果瀏覽器未提供時區，
+         * 則退回 UTC。
+         */
+
+        const visitorTimeZone =
+            Intl.DateTimeFormat()
+                .resolvedOptions()
+                .timeZone || "UTC";
+
+
+        const isTaiwanTimeZone =
+            visitorTimeZone === TAIWAN_TIME_ZONE;
+
+
+        /*
+         * 檢查日期有效性，並將台灣當地時間
+         * 轉換成真正的時間戳記。
+         *
+         * 重要：
+         *
+         * 不可以直接使用：
+         *
+         *     new Date(year, month - 1, day, ...)
+         *
+         * 因為這會把日期解讀成訪客的當地時間。
+         *
+         * Build ID 記錄的是台灣時間，因此先以 UTC
+         * 檢查年月日時分，再減去台灣的 UTC+8，
+         * 得到同一個絕對時間。
+         */
+
+        function createValidDate(
+            year,
+            month,
+            day,
+            hour,
+            minute
+        ) {
+
+            const wallClockDate =
+                new Date(
+                    Date.UTC(
+                        year,
+                        month - 1,
+                        day,
+                        hour,
+                        minute,
+                        0,
+                        0
+                    )
+                );
+
+
+            /*
+             * 防止 JavaScript 自動修正無效日期，
+             * 例如 2026/09/31。
+             */
+
+            if (
+                wallClockDate.getUTCFullYear() !== year ||
+                wallClockDate.getUTCMonth() !== month - 1 ||
+                wallClockDate.getUTCDate() !== day ||
+                wallClockDate.getUTCHours() !== hour ||
+                wallClockDate.getUTCMinutes() !== minute
+            ) {
+
+                return null;
+
+            }
+
+
+            /*
+             * Build ID 的時間是台灣時間。
+             *
+             * 台灣時間 = UTC + 8 小時
+             *
+             * 因此將台灣的年月日時分減去 8 小時，
+             * 建立代表同一時刻的 Date 物件。
+             *
+             * Date.UTC 會正確處理跨日、跨月及跨年。
+             */
+
+            return new Date(
+                Date.UTC(
+                    year,
+                    month - 1,
+                    day,
+                    hour - 8,
+                    minute,
+                    0,
+                    0
+                )
+            );
+
+        }
+
+
+        /*
+         * 解析開發階段 Build ID。
+         *
+         * 格式：
+         *
+         *     build-YYMDDHHMM
+         *
+         * 範例：
+         *
+         *     build-269241543
+         *     build-26X171550
+         *     build-26Y051230
+         *     build-26Z211923
+         */
+
+        function parseDevelopmentBuild(
+            buildId
+        ) {
+
+            const match =
+                /^build-(\d{2})([1-9XYZ]\d{2})(\d{2})(\d{2})$/i
+                    .exec(buildId);
+
+
+            if (!match) {
+
+                return null;
+
+            }
+
+
+            const year =
+                2000 + Number(match[1]);
+
+
+            const encodedDate =
+                match[2].toUpperCase();
+
+
+            const hour =
+                Number(match[3]);
+
+
+            const minute =
+                Number(match[4]);
+
+
+            let month;
+            let day;
+
+
+            /*
+             * 10 月：XDD
+             */
+
+            if (encodedDate[0] === "X") {
+
+                month = 10;
+
+                day =
+                    Number(
+                        encodedDate.substring(1)
+                    );
+
+            }
+
+
+            /*
+             * 11 月：YDD
+             */
+
+            else if (encodedDate[0] === "Y") {
+
+                month = 11;
+
+                day =
+                    Number(
+                        encodedDate.substring(1)
+                    );
+
+            }
+
+
+            /*
+             * 12 月：ZDD
+             */
+
+            else if (encodedDate[0] === "Z") {
+
+                month = 12;
+
+                day =
+                    Number(
+                        encodedDate.substring(1)
+                    );
+
+            }
+
+
+            /*
+             * 1～9 月：MDD
+             */
+
+            else {
+
+                month =
+                    Number(
+                        encodedDate[0]
+                    );
+
+                day =
+                    Number(
+                        encodedDate.substring(1)
+                    );
+
+            }
+
+
+            if (
+                month < 1 ||
+                month > 12
+            ) {
+
+                return null;
+
+            }
+
+
+            if (
+                hour < 0 ||
+                hour > 23
+            ) {
+
+                return null;
+
+            }
+
+
+            if (
+                minute < 0 ||
+                minute > 59
+            ) {
+
+                return null;
+
+            }
+
+
+            const date =
+                createValidDate(
+                    year,
+                    month,
+                    day,
+                    hour,
+                    minute
+                );
+
+
+            if (!date) {
+
+                return null;
+
+            }
+
+
+            return {
+
+                id: buildId,
+
+                type: "development",
+
+                date: date,
+
+                timestamp:
+                    date.getTime()
+
+            };
+
+        }
+
+
+        /*
+         * 解析正式 AluaOS Build ID。
+         *
+         * 格式：
+         *
+         *     YYMMDDHH
+         *
+         * 範例：
+         *
+         *     26122119
+         *
+         * 正式 Build ID 不包含分鐘。
+         *
+         * 此處同樣將 ID 中的台灣時間
+         * 轉換為實際時間戳記。
+         */
+
+        function parseReleaseBuild(
+            buildId
+        ) {
+
+            const match =
+                /^(\d{2})(\d{2})(\d{2})(\d{2})$/
+                    .exec(buildId);
+
+
+            if (!match) {
+
+                return null;
+
+            }
+
+
+            const year =
+                2000 + Number(match[1]);
+
+
+            const month =
+                Number(match[2]);
+
+
+            const day =
+                Number(match[3]);
+
+
+            const hour =
+                Number(match[4]);
+
+
+            if (
+                month < 1 ||
+                month > 12
+            ) {
+
+                return null;
+
+            }
+
+
+            if (
+                hour < 0 ||
+                hour > 23
+            ) {
+
+                return null;
+
+            }
+
+
+            const date =
+                createValidDate(
+                    year,
+                    month,
+                    day,
+                    hour,
+                    0
+                );
+
+
+            if (!date) {
+
+                return null;
+
+            }
+
+
+            return {
+
+                id: buildId,
+
+                type: "release",
+
+                date: date,
+
+                timestamp:
+                    date.getTime()
+
+            };
+
+        }
+
+
+        /*
+         * 判斷一個檔案是否為 Build。
+         *
+         * 開發階段：
+         *
+         *     build-26X171550.iso
+         *
+         * 正式階段：
+         *
+         *     26122119.iso
+         *
+         * 不限定副檔名。
+         */
+
+        function parseBuildFile(
+            filename
+        ) {
+
+            const lastDot =
+                filename.lastIndexOf(".");
+
+
+            let name =
+                filename;
+
+
+            let extension =
+                "";
+
+
+            if (lastDot > 0) {
+
+                name =
+                    filename.substring(
+                        0,
+                        lastDot
+                    );
+
+
+                extension =
+                    filename.substring(
+                        lastDot
+                    );
+
+            }
+
+
+            /*
+             * 開發階段。
+             *
+             * 支援 1～9 月及 X、Y、Z 月份代碼。
+             */
+
+            if (
+                /^build-\d{2}[1-9XYZ]\d{2}\d{2}\d{2}$/i
+                    .test(name)
+            ) {
+
+                const build =
+                    parseDevelopmentBuild(
+                        name
+                    );
+
+
+                if (!build) {
+
+                    return null;
+
+                }
+
+
+                build.filename =
+                    filename;
+
+
+                build.extension =
+                    extension;
+
+
+                return build;
+
+            }
+
+
+            /*
+             * 正式階段。
+             */
+
+            if (
+                /^\d{8}$/.test(name)
+            ) {
+
+                const build =
+                    parseReleaseBuild(
+                        name
+                    );
+
+
+                if (!build) {
+
+                    return null;
+
+                }
+
+
+                build.filename =
+                    filename;
+
+
+                build.extension =
+                    extension;
+
+
+                return build;
+
+            }
+
+
+            return null;
+
+        }
+
+
+        /*
+         * 將時間戳記轉換成指定時區的日期時間。
+         *
+         * 明確指定 timeZone，避免時間格式
+         * 隨訪客瀏覽器的預設時區而改變。
+         */
+
+        function formatDateInTimeZone(
+            date,
+            timeZone,
+            includeMinute
+        ) {
+
+            const formatter =
+                new Intl.DateTimeFormat(
+                    "en-GB",
+                    {
+                        timeZone: timeZone,
+                        year: "numeric",
+                        month: "2-digit",
+                        day: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hourCycle: "h23"
+                    }
+                );
+
+
+            const parts =
+                formatter.formatToParts(date);
+
+
+            const values = {};
+
+
+            parts.forEach(
+                part => {
+
+                    if (part.type !== "literal") {
+
+                        values[part.type] =
+                            part.value;
+
+                    }
+
+                }
+            );
+
+
+            const year =
+                values.year;
+
+
+            const month =
+                values.month;
+
+
+            const day =
+                values.day;
+
+
+            const hour =
+                values.hour;
+
+
+            const minute =
+                includeMinute
+                    ? values.minute
+                    : "00";
+
+
+            return (
+                year +
+                "/anniversary-preview/" +
+                month +
+                "/anniversary-preview/" +
+                day +
+                " " +
+                hour +
+                ":" +
+                minute
+            );
+
+        }
+
+
+        /*
+         * 取得指定時間下，訪客瀏覽器當地時區
+         * 相對於 UTC 的偏移量。
+         *
+         * Date.getTimezoneOffset() 的符號與
+         * 常見 UTC 偏移標記相反，因此需要取負值。
+         *
+         * 例如：
+         *
+         *     UTC+8  -> UTC +8
+         *     UTC-4  -> UTC -4
+         *     UTC+5:30 -> UTC +5:30
+         */
+
+        function formatUtcOffset(
+            date
+        ) {
+
+            const offsetMinutes =
+                -date.getTimezoneOffset();
+
+
+            const sign =
+                offsetMinutes >= 0
+                    ? "+"
+                    : "-";
+
+
+            const absoluteMinutes =
+                Math.abs(offsetMinutes);
+
+
+            const hours =
+                Math.floor(
+                    absoluteMinutes / 60
+                );
+
+
+            const minutes =
+                absoluteMinutes % 60;
+
+
+            let offsetText =
+                String(hours);
+
+
+            if (minutes !== 0) {
+
+                offsetText +=
+                    ":" +
+                    String(minutes).padStart(2, "0");
+
+            }
+
+
+            return (
+                "UTC " +
+                sign +
+                offsetText
+            );
+
+        }
+
+
+        /*
+         * 格式化 Build 時間。
+         *
+         * 台灣時區訪客：
+         *
+         *     編譯時間：2026/10/17 15:50
+         *
+         * 其他時區訪客：
+         *
+         *     編譯時間：
+         *     台灣時間：2026/10/17 15:50 (UTC +8)
+         *     訪客當地時間：2026/10/17 03:50 (UTC -4)
+         *
+         * 訪客當地時間會依照該時間點的時區偏移
+         * 自動處理夏令時間。
+         */
+
+        function formatDate(
+            build
+        ) {
+
+            const date =
+                build.date;
+
+
+            const includeMinute =
+                build.type === "development";
+
+
+            const taiwanDate =
+                formatDateInTimeZone(
+                    date,
+                    TAIWAN_TIME_ZONE,
+                    includeMinute
+                );
+
+
+            /*
+             * 台灣時區訪客：
+             *
+             * 只顯示台灣時間，不重複顯示 UTC+8。
+             */
+
+            if (isTaiwanTimeZone) {
+
+                return taiwanDate;
+
+            }
+
+
+            /*
+             * 其他時區訪客：
+             *
+             * 台灣時間固定標示 UTC +8。
+             */
+
+            const taiwanTime =
+                taiwanDate +
+                " (UTC +8)";
+
+
+            /*
+             * 顯示訪客瀏覽器的當地時間，
+             * 並附上該時間點的 UTC 偏移。
+             */
+
+            const visitorDate =
+                formatDateInTimeZone(
+                    date,
+                    visitorTimeZone,
+                    includeMinute
+                );
+
+
+            const visitorOffset =
+                formatUtcOffset(date);
+
+
+            const visitorTime =
+                visitorDate +
+                " (" +
+                visitorOffset +
+                ")";
+
+
+            return (
+                "台灣時間：" +
+                taiwanTime +
+                "<br>" +
+                "對齊時區時間：" +
+                visitorTime
+            );
+
+        }
+
+
+        /*
+         * 建立一個 Build 項目。
+         *
+         * 保留既有 CSS class 與下載連結方式。
+         */
+
+        function createBuildItem(
+            build
+        ) {
+
+            const section =
+                document.createElement(
+                    "section"
+                );
+
+
+            section.className =
+                "download-section";
+
+
+            const title =
+                document.createElement(
+                    "h2"
+                );
+
+
+            title.textContent =
+                build.id;
+
+
+            section.appendChild(
+                title
+            );
+
+
+            const info =
+                document.createElement(
+                    "p"
+                );
+
+
+            const buildType =
+                build.type === "development"
+                    ? "開發階段 Build"
+                    : "AluaOS 正式 Build";
+
+
+            info.innerHTML =
+                buildType +
+                "<br>" +
+                "編譯時間：" +
+                formatDate(build);
+
+
+            section.appendChild(
+                info
+            );
+
+
+            const download =
+                document.createElement(
+                    "p"
+                );
+
+
+            download.className =
+                "download-link";
+
+
+            const link =
+                document.createElement(
+                    "a"
+                );
+
+
+            link.href =
+                "https://raw.githubusercontent.com/aluapju/aluapju.github.io/anniversary-2027-preview/download/" +
+                encodeURIComponent(build.filename);
+
+
+            link.textContent =
+                "Download " +
+                build.filename;
+
+
+            link.download =
+                build.filename;
+
+
+            download.appendChild(
+                link
+            );
+
+
+            section.appendChild(
+                download
+            );
+
+
+            return section;
+
+        }
+
+
+        /*
+         * 顯示 Build Index。
+         *
+         * 依照實際時間戳記排序：
+         *
+         *     最新 → 最舊
+         *
+         * 時間戳記代表同一個絕對時刻，
+         * 因此不會因訪客時區不同而改變排序。
+         */
+
+        function renderBuilds()
+        {
+
+            buildList.innerHTML =
+                "";
+
+
+            builds.sort(
+                (a, b) =>
+                    b.timestamp -
+                    a.timestamp
+            );
+
+
+            if (
+                builds.length === 0
+            ) {
+
+                buildStatus.style.display =
+                    "";
+
+
+                buildStatus.textContent =
+                    "目前沒有可用的 Build。";
+
+                return;
+
+            }
+
+
+            buildStatus.style.display =
+                "none";
+
+
+            builds.forEach(
+                build => {
+
+                    buildList.appendChild(
+                        createBuildItem(
+                            build
+                        )
+                    );
+
+                }
+            );
+
+        }
+
+
+        /*
+         * 從 GitHub 取得 download/
+         * 目錄目前實際存在的檔案。
+         */
+
+        async function loadBuilds()
+        {
+
+            try {
+
+                const response =
+                    await fetch(
+                        GITHUB_API,
+                        {
+                            headers: {
+                                "Accept":
+                                    "application/vnd.github+json"
+                            }
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "GitHub API HTTP " +
+                        response.status
+                    );
+
+                }
+
+
+                const files =
+                    await response.json();
+
+
+                builds =
+                    files
+                        .filter(
+                            file =>
+                                file.type === "file"
+                        )
+                        .map(
+                            file =>
+                                parseBuildFile(
+                                    file.name
+                                )
+                        )
+                        .filter(
+                            build =>
+                                build !== null
+                        );
+
+
+                renderBuilds();
+
+            }
+            catch (error) {
+
+                console.error(
+                    "Failed to load XNKernel Build index:",
+                    error
+                );
+
+
+                buildStatus.style.display =
+                    "";
+
+
+                buildStatus.textContent =
+                    "無法載入 Build 索引。";
+
+            }
+
+        }
+
+
+        /*
+         * 開始載入。
+         */
+
+        loadBuilds();
+
+    </script>
+
+
+<script src="/anniversary-preview/assets/anniversary.js" defer></script>
+</body>
+</html>
